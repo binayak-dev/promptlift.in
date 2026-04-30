@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="description" content="PromptLift — Free AI writing toolkit. Generate bios, captions, emails, prompts and more.">
+<title>PromptLift — AI Writing Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #0d0d16;
+    --bg3: #111120;
+    --border: #1e1e2e;
+    --border2: #2a2a3e;
+    --accent: #8b5cf6;
+    --accent-dark: #7c3aed;
+    --accent-soft: rgba(139,92,246,0.12);
+    --text: #f0ede8;
+    --text2: #a0a0b8;
+    --text3: #6b6b80;
+    --success: #10b981;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.25rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .header-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(18px, 4vw, 22px);
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    text-decoration: none;
+  }
+  .logo span { color: var(--accent); }
+
+  .tagline {
+    font-size: clamp(11px, 2.5vw, 13px);
+    color: var(--text3);
+    font-weight: 300;
+  }
+
+  /* ── NAV TABS ── */
+  .tools-nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tools-nav::-webkit-scrollbar { display: none; }
+
+  .nav-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    padding: 7px 15px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(12px, 2.5vw, 13px);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: #c4b5fd; }
+  .nav-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+
+  /* ── MAIN AREA ── */
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 4rem;
+  }
+
+  .tool-panel { display: none; animation: fadeIn 0.2s ease; }
+  .tool-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .tool-header { margin-bottom: 1.25rem; }
+  .tool-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(16px, 4vw, 20px);
+    font-weight: 700;
+    color: var(--text);
+  }
+  .tool-subtitle { font-size: 13px; color: var(--text3); margin-top: 3px; }
+
+  /* ── TIP BOX ── */
+  .tip {
+    background: var(--accent-soft);
+    border: 1px solid rgba(139,92,246,0.25);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #c4b5fd;
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .form-group { margin-bottom: 1rem; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 6px;
+  }
+
+  textarea, input[type="text"], select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(13px, 3vw, 14px);
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  textarea:focus, input[type="text"]:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+  }
+  textarea { min-height: 90px; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b80' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; cursor: pointer; }
+  select option { background: #1a1a2e; }
+
+  .options-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  @media (max-width: 380px) { .options-row { grid-template-columns: 1fr; } }
+
+  /* ── IMAGE UPLOAD ── */
+  .img-upload-area {
+    border: 1.5px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .img-upload-area:hover, .img-upload-area.drag-over { border-color: var(--accent); background: var(--accent-soft); }
+  .img-upload-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { font-size: 28px; margin-bottom: 8px; }
+  .upload-label { font-size: 13px; color: var(--text2); }
+  .upload-label span { color: var(--accent); }
+  .upload-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .img-preview { max-width: 100%; max-height: 200px; border-radius: var(--radius-sm); margin-top: 10px; object-fit: contain; display: none; }
+
+  /* ── GENERATE BUTTON ── */
+  .generate-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(14px, 3vw, 15px);
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+  }
+  .generate-btn:hover:not(:disabled) { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(139,92,246,0.35); }
+  .generate-btn:active:not(:disabled) { transform: translateY(0); }
+  .generate-btn:disabled { background: #2a2a3e; color: var(--text3); cursor: not-allowed; }
+
+  /* ── OUTPUT BOX ── */
+  .output-box {
+    margin-top: 1.25rem;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: none;
+  }
+  .output-box.visible { display: block; animation: fadeIn 0.25s ease; }
+
+  .output-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .output-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .output-text {
+    font-size: clamp(13px, 3vw, 14px);
+    line-height: 1.8;
+    color: #d4d0e8;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .action-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+  .copy-btn, .regen-btn {
+    padding: 7px 16px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    background: transparent;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: #c4b5fd; }
+  .regen-btn:hover { border-color: var(--success); color: var(--success); }
+
+  /* ── LOADING DOTS ── */
+  .dots { display: inline-flex; gap: 4px; align-items: center; }
+  .dots span { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: dot 1.2s infinite; display: block; }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+  /* ── RECENTS ── */
+  .recents-section { margin-top: 2rem; }
+  .recents-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+  .recents-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .clear-btn {
+    font-size: 12px;
+    color: var(--text3);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.2s;
+  }
+  .clear-btn:hover { color: #ef4444; }
+
+  .recent-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .recent-card:hover { border-color: var(--border2); }
+  .recent-tool { font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 500; margin-bottom: 4px; }
+  .recent-preview { font-size: 13px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .recent-time { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .no-recents { font-size: 13px; color: var(--text3); text-align: center; padding: 1.5rem 0; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--success);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="logo">Prompt<span>Lift</span></div>
+      <div class="tagline">Free AI writing toolkit for everyone</div>
+    </div>
+  </div>
+</header>
+
+<nav class="tools-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="switchTool('prompt')">✦ Prompt Improver</button>
+    <button class="nav-btn" onclick="switchTool('bio')">Bio Writer</button>
+    <button class="nav-btn" onclick="switchTool('caption')">Caption</button>
+    <button class="nav-btn" onclick="switchTool('email')">Email</button>
+    <button class="nav-btn" onclick="switchTool('subject')">Subject Line</button>
+    <button class="nav-btn" onclick="switchTool('recents')">Recents</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- PROMPT IMPROVER -->
+  <div class="tool-panel active" id="tool-prompt">
+    <div class="tool-header">
+      <div class="tool-title">Prompt Improver</div>
+      <div class="tool-subtitle">Turn any weak idea into a powerful AI prompt</div>
+    </div>
+    <div class="tip">Type your rough idea — we'll turn it into a clear, detailed prompt that works great with ChatGPT, Gemini, or Claude.</div>
+    <div class="form-group">
+      <label>Your rough prompt</label>
+      <textarea id="prompt-input" placeholder="e.g. write something about my startup" rows="4"></textarea>
+    </div>
+    <div class="options-row">
+      <div class="form-group" style="margin:0">
+        <label>Tone</label>
+        <select id="prompt-tone">
+          <option>Professional</option>
+          <option>Casual</option>
+          <option>Creative</option>
+          <option>Persuasive</option>
+          <option>Technical</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label>For</label>
+        <select id="prompt-purpose">
+          <option>ChatGPT / Claude</option>
+          <option>Image generation</option>
+          <option>Email draft</option>
+          <option>Social media post</option>
+          <option>Code generation</option>
+        </select>
+      </div>
+    </div>
+    <button class="generate-btn" id="btn-prompt" onclick="generate('prompt')">Improve My Prompt</button>
+    <div class="output-box" id="out-prompt">
+      <div class="output-top">
+        <div class="output-label">Improved prompt</div>
+      </div>
+      <div class="output-text" id="out-prompt-text"></div>
+      <div class="action-row">
+        <button class="copy-btn" onclick="copyText('out-prompt-text', this)">Copy</button>
+        <button class="regen-btn" onclick="generate('prompt')">Regenerate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BIO WRITER -->
+  <div class="tool-panel" id="tool-bio">
+    <div class="tool-header">
+      <div class="tool-title">Bio Writer</div>
+      <div class="tool-subtitle">Professional bios for LinkedIn, Upwork, Instagram & more</div>
+    </div>
+    <div class="form-group">
+      <label>Your name & what you do</label>
+      <input id="bio-name" type="text" placeholder="e.g. Rahul, freelance graphic designer from Kolkata">
+    </div>
+    <div class="form-group">
+      <label>Skills / highlights</label>
+      <textarea id="bio-skills" rows="3" placeholder="e.g. 3 years experience, logo design, branding, worked with 50+ clients"></textarea>
+    </div>
+    <div class="options-row">
+      <div class="form-group" style="margin:0">
+        <label>Platform</label>
+        <select id="bio-platform">
+          <option>LinkedIn</option>
+          <option>Twitter / X</option>
+          <option>Upwork</option>
+          <option>Instagram</option>
+          <option>Fiverr</option>
+          <option>General</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label>Tone</label>
+        <select id="bio-tone">
+          <option>Professional</option>
+          <option>Friendly</option>
+          <option>Bold & Confident</option>
+          <option>Minimal</option>
+          <option>Storytelling</option>
+        </select>
+      </div>
+    </div>
+    <button class="generate-btn" id="btn-bio" onclick="generate('bio')">Write My Bio</button>
+    <div class="output-box" id="out-bio">
+      <div class="output-top"><div class="output-label">Your bio</div></div>
+      <div class="output-text" id="out-bio-text"></div>
+      <div class="action-row">
+        <button class="copy-btn" onclick="copyText('out-bio-text', this)">Copy</button>
+        <button class="regen-btn" onclick="generate('bio')">Regenerate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAPTION -->
+  <div class="tool-panel" id="tool-caption">
+    <div class="tool-header">
+      <div class="tool-title">Caption Generator</div>
+      <div class="tool-subtitle">Captions for Instagram, YouTube, LinkedIn & more</div>
+    </div>
+    <div class="tip">Upload a photo and we'll describe it automatically, or just type what your post is about.</div>
+
+    <label>Upload your photo (optional)</label>
+    <div class="img-upload-area" id="upload-area" onclick="document.getElementById('caption-img').click()">
+      <input type="file" id="caption-img" accept="image/*" onchange="handleImageUpload(event)">
+      <div class="upload-icon">📷</div>
+      <div class="upload-label">Click to upload or <span>drag & drop</span></div>
+      <div class="upload-sub">JPG, PNG, WEBP — max 5MB</div>
+      <img class="img-preview" id="img-preview" alt="preview">
+    </div>
+
+    <div class="form-group">
+      <label>What is your post about?</label>
+      <textarea id="caption-topic" rows="3" placeholder="e.g. my new cafe opening in Kolkata, warm cozy vibe, first day open"></textarea>
+    </div>
+    <div class="options-row">
+      <div class="form-group" style="margin:0">
+        <label>Platform</label>
+        <select id="caption-platform">
+          <option>Instagram</option>
+          <option>LinkedIn</option>
+          <option>YouTube</option>
+          <option>Facebook</option>
+          <option>Twitter / X</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label>Vibe</label>
+        <select id="caption-vibe">
+          <option>Warm & Friendly</option>
+          <option>Hype & Energetic</option>
+          <option>Professional</option>
+          <option>Funny & Witty</option>
+          <option>Emotional & Heartfelt</option>
+          <option>Motivational</option>
+        </select>
+      </div>
+    </div>
+    <button class="generate-btn" id="btn-caption" onclick="generate('caption')">Generate Caption</button>
+    <div class="output-box" id="out-caption">
+      <div class="output-top"><div class="output-label">Your caption</div></div>
+      <div class="output-text" id="out-caption-text"></div>
+      <div class="action-row">
+        <button class="copy-btn" onclick="copyText('out-caption-text', this)">Copy</button>
+        <button class="regen-btn" onclick="generate('caption')">Regenerate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL -->
+  <div class="tool-panel" id="tool-email">
+    <div class="tool-header">
+      <div class="tool-title">Email Writer</div>
+      <div class="tool-subtitle">Professional emails written in seconds</div>
+    </div>
+    <div class="form-group">
+      <label>What do you want to say?</label>
+      <textarea id="email-goal" rows="3" placeholder="e.g. follow up with client who hasn't replied in a week about my logo project"></textarea>
+    </div>
+    <div class="options-row">
+      <div class="form-group" style="margin:0">
+        <label>Tone</label>
+        <select id="email-tone">
+          <option>Polite & Professional</option>
+          <option>Friendly</option>
+          <option>Firm</option>
+          <option>Apologetic</option>
+          <option>Enthusiastic</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label>Length</label>
+        <select id="email-length">
+          <option>Short & Crisp</option>
+          <option>Medium</option>
+          <option>Detailed</option>
+        </select>
+      </div>
+    </div>
+    <button class="generate-btn" id="btn-email" onclick="generate('email')">Write My Email</button>
+    <div class="output-box" id="out-email">
+      <div class="output-top"><div class="output-label">Your email</div></div>
+      <div class="output-text" id="out-email-text"></div>
+      <div class="action-row">
+        <button class="copy-btn" onclick="copyText('out-email-text', this)">Copy</button>
+        <button class="regen-btn" onclick="generate('email')">Regenerate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBJECT LINE -->
+  <div class="tool-panel" id="tool-subject">
+    <div class="tool-header">
+      <div class="tool-title">Subject Line Generator</div>
+      <div class="tool-subtitle">Email subject lines people actually open</div>
+    </div>
+    <div class="form-group">
+      <label>What is your email about?</label>
+      <textarea id="subject-topic" rows="3" placeholder="e.g. sending a discount offer for my online course to students"></textarea>
+    </div>
+    <div class="options-row">
+      <div class="form-group" style="margin:0">
+        <label>Goal</label>
+        <select id="subject-goal">
+          <option>Get clicks</option>
+          <option>Build trust</option>
+          <option>Create urgency</option>
+          <option>Spark curiosity</option>
+          <option>Announce something</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label>Style</label>
+        <select id="subject-style">
+          <option>Direct</option>
+          <option>Question</option>
+          <option>Surprising</option>
+          <option>Personal</option>
+          <option>Numbered list</option>
+        </select>
+      </div>
+    </div>
+    <button class="generate-btn" id="btn-subject" onclick="generate('subject')">Generate Subject Lines</button>
+    <div class="output-box" id="out-subject">
+      <div class="output-top"><div class="output-label">Your subject lines</div></div>
+      <div class="output-text" id="out-subject-text"></div>
+      <div class="action-row">
+        <button class="copy-btn" onclick="copyText('out-subject-text', this)">Copy</button>
+        <button class="regen-btn" onclick="generate('subject')">Regenerate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENTS -->
+  <div class="tool-panel" id="tool-recents">
+    <div class="tool-header">
+      <div class="tool-title">Recent Generations</div>
+      <div class="tool-subtitle">Your last 20 generated outputs — saved locally on your device</div>
+    </div>
+    <div id="recents-list"></div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── TOOL NAMES ──
+  const TOOL_LABELS = { prompt: 'Prompt Improver', bio: 'Bio Writer', caption: 'Caption', email: 'Email', subject: 'Subject Line' };
+  const BTN_LABELS  = { prompt: 'Improve My Prompt', bio: 'Write My Bio', caption: 'Generate Caption', email: 'Write My Email', subject: 'Generate Subject Lines' };
+
+  // ── IMAGE STATE ──
+  let captionImageBase64 = null;
+  let captionImageType = null;
+
+  // ── SWITCH TOOL ──
+  const TOOLS = ['prompt','bio','caption','email','subject','recents'];
+  function switchTool(name) {
+    TOOLS.forEach(t => {
+      document.getElementById('tool-' + t).classList.toggle('active', t === name);
+    });
+    document.querySelectorAll('.nav-btn').forEach((b, i) => {
+      b.classList.toggle('active', TOOLS[i] === name);
+    });
+    if (name === 'recents') renderRecents();
+  }
+
+  // ── IMAGE UPLOAD ──
+  function handleImageUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { showToast('Image too large! Max 5MB', '#ef4444'); return; }
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const dataUrl = ev.target.result;
+      captionImageBase64 = dataUrl.split(',')[1];
+      captionImageType = file.type;
+      const preview = document.getElementById('img-preview');
+      preview.src = dataUrl;
+      preview.style.display = 'block';
+      document.querySelector('.upload-label').textContent = '✓ Photo ready';
+      document.querySelector('.upload-sub').textContent = file.name;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Drag and drop
+  const uploadArea = document.getElementById('upload-area');
+  uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+  uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+  uploadArea.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      document.getElementById('caption-img').files = dt.files;
+      handleImageUpload({ target: { files: [file] } });
+    }
+  });
+
+  // ── BUILD PROMPTS ──
+  function buildPrompt(tool) {
+    if (tool === 'prompt') {
+      const input = document.getElementById('prompt-input').value.trim();
+      if (!input) return null;
+      const tone = document.getElementById('prompt-tone').value;
+      const purpose = document.getElementById('prompt-purpose').value;
+      return { text: `You are a world-class prompt engineer. Transform this weak or vague prompt into a detailed, specific, and powerful prompt optimized for ${purpose}. Desired tone: ${tone}. The improved prompt should include clear context, specific instructions, and expected output format. Weak prompt: "${input}". Return ONLY the improved prompt text. No explanation, no labels, no quotes around it.` };
+    }
+    if (tool === 'bio') {
+      const name = document.getElementById('bio-name').value.trim();
+      if (!name) return null;
+      const skills = document.getElementById('bio-skills').value.trim();
+      const platform = document.getElementById('bio-platform').value;
+      const tone = document.getElementById('bio-tone').value;
+      return { text: `Write a ${tone} professional bio for ${platform} for this person: ${name}. Their skills and highlights: ${skills || 'not specified'}. Make it compelling, authentic, and perfectly optimized for ${platform} character limits and conventions. Return ONLY the bio text. No labels, no explanation.` };
+    }
+    if (tool === 'caption') {
+      const topic = document.getElementById('caption-topic').value.trim();
+      const platform = document.getElementById('caption-platform').value;
+      const vibe = document.getElementById('caption-vibe').value;
+      if (captionImageBase64) {
+        return {
+          text: `Look at this image carefully. Write a ${vibe} ${platform} caption for it${topic ? ', keeping in mind: ' + topic : ''}. Include relevant hashtags at the end (10-15 for Instagram, fewer for others). Make it engaging and authentic. Return ONLY the caption, nothing else.`,
+          image: { base64: captionImageBase64, type: captionImageType }
+        };
+      }
+      if (!topic) return null;
+      return { text: `Write a ${vibe} ${platform} caption for this post: "${topic}". Include relevant hashtags at the end (10-15 for Instagram, fewer for others). Make it engaging and authentic. Return ONLY the caption.` };
+    }
+    if (tool === 'email') {
+      const goal = document.getElementById('email-goal').value.trim();
+      if (!goal) return null;
+      const tone = document.getElementById('email-tone').value;
+      const length = document.getElementById('email-length').value;
+      return { text: `Write a ${tone}, ${length} professional email for this situation: "${goal}". Start with "Subject: [subject line]" then a blank line, then the full email. Return ONLY the email. No extra explanation.` };
+    }
+    if (tool === 'subject') {
+      const topic = document.getElementById('subject-topic').value.trim();
+      if (!topic) return null;
+      const goal = document.getElementById('subject-goal').value;
+      const style = document.getElementById('subject-style').value;
+      return { text: `Generate 5 high-converting email subject lines for this email: "${topic}". Goal: ${goal}. Style preference: ${style}. Make them punchy, specific, and effective. Return ONLY a numbered list of 5 subject lines. No extra text.` };
+    }
+    return null;
+  }
+
+  // ── GENERATE ──
+  async function generate(tool) {
+    const promptData = buildPrompt(tool);
+    if (!promptData) {
+      showToast('Please fill in the required field first!', '#ef4444'); return;
+    }
+
+    const btn = document.getElementById('btn-' + tool);
+    const outBox = document.getElementById('out-' + tool);
+    const outText = document.getElementById('out-' + tool + '-text');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+    outBox.classList.remove('visible');
+
+    try {
+      // Build messages array
+      let userContent;
+      if (promptData.image) {
+        userContent = [
+          { type: 'image', source: { type: 'base64', media_type: promptData.image.type, data: promptData.image.base64 } },
+          { type: 'text', text: promptData.text }
+        ];
+      } else {
+        userContent = promptData.text;
+      }
+
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: userContent }]
+        })
+      });
+
+      const data = await res.json();
+      const text = data.content?.map(b => b.text || '').join('') || 'Something went wrong. Please try again.';
+      outText.textContent = text;
+      outBox.classList.add('visible');
+      saveToRecents(tool, promptData.text.substring(0, 80), text);
+      outBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (err) {
+      outText.textContent = 'Connection error. Please check your internet and try again.';
+      outBox.classList.add('visible');
+    }
+
+    btn.disabled = false;
+    btn.textContent = BTN_LABELS[tool];
+  }
+
+  // ── COPY ──
+  function copyText(id, btn) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Copied to clipboard!');
+      if (btn) { const orig = btn.textContent; btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = orig, 2000); }
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('Copied!');
+    });
+  }
+
+  // ── TOAST ──
+  function showToast(msg, color) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = color || '#10b981';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ── LOCALSTORAGE RECENTS ──
+  const STORAGE_KEY = 'promptlift_recents';
+  const MAX_RECENTS = 20;
+
+  function getRecents() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+    catch { return []; }
+  }
+
+  function saveToRecents(tool, inputPreview, output) {
+    const recents = getRecents();
+    recents.unshift({
+      tool, label: TOOL_LABELS[tool],
+      inputPreview: inputPreview.replace(/\n/g, ' '),
+      output,
+      time: Date.now()
+    });
+    if (recents.length > MAX_RECENTS) recents.pop();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(recents)); } catch {}
+  }
+
+  function clearRecents() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    renderRecents();
+    showToast('Recents cleared');
+  }
+
+  function timeAgo(ts) {
+    const diff = Date.now() - ts;
+    if (diff < 60000) return 'just now';
+    if (diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+    if (diff < 86400000) return Math.floor(diff/3600000) + 'h ago';
+    return Math.floor(diff/86400000) + 'd ago';
+  }
+
+  function renderRecents() {
+    const list = document.getElementById('recents-list');
+    const recents = getRecents();
+    if (!recents.length) {
+      list.innerHTML = '<div class="no-recents">No recent generations yet.<br>Generate something and it will appear here!</div>';
+      return;
+    }
+    list.innerHTML = `
+      <div class="recents-header">
+        <div class="recents-title">${recents.length} saved</div>
+        <button class="clear-btn" onclick="clearRecents()">Clear all</button>
+      </div>
+      ${recents.map((r, i) => `
+        <div class="recent-card" onclick="showRecent(${i})">
+          <div class="recent-tool">${r.label}</div>
+          <div class="recent-preview">${r.output.substring(0, 120).replace(/</g,'&lt;')}...</div>
+          <div class="recent-time">${timeAgo(r.time)}</div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  function showRecent(i) {
+    const r = getRecents()[i];
+    if (!r) return;
+    // Switch to tool and fill output
+    switchTool(r.tool);
+    const outBox = document.getElementById('out-' + r.tool);
+    const outText = document.getElementById('out-' + r.tool + '-text');
+    if (outText) {
+      outText.textContent = r.output;
+      outBox.classList.add('visible');
+      setTimeout(() => outBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+    }
+  }
+</script>
+</body>
+</html>
